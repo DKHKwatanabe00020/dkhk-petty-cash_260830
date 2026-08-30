@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+<title>小口現金レシート入力</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#1e6456" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="小口現金入力" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="stylesheet" href="style.css" />
+
+<!-- Google Identity Services (OAuth トークン取得用) -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- jsPDF (画像→PDF変換) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+<header class="app-header">
+  <h1 id="header-title">小口現金レシート入力</h1>
+  <button class="icon-btn" id="btn-open-settings" title="設定" aria-label="設定">⚙️</button>
+</header>
+
+<main>
+
+  <!-- ホーム画面 -->
+  <section id="screen-home" class="screen active">
+    <div class="status-bar">
+      <span class="status-dot" id="signin-dot"></span>
+      <span id="signin-status">Googleに未サインイン</span>
+    </div>
+
+    <div class="capture-row">
+      <label class="btn btn-primary" for="file-input">📷&nbsp;レシートを撮影/選択</label>
+      <input type="file" id="file-input" accept="image/*" capture="environment" multiple />
+    </div>
+
+    <label class="multi-page-toggle-row">
+      <input type="checkbox" id="multi-page-toggle" />
+      <span>複数ページのレシートとして撮影する(1枚ずつ追加していき、最後にまとめて1件として保存)</span>
+    </label>
+
+    <div id="item-list"></div>
+
+    <div class="empty-hint" id="empty-hint">
+      レシートや領収書の写真を撮ると、ここに入力フォームが表示されます。<br />
+      日付・店名・金額などを入力して「保存」を押すと、写真を(縮小してから)PDF化してGoogle Driveに保存し、
+      スマホから入力シートに1行追記します。<br />
+      複数ページのレシートは、上のチェックボックスをONにしてから撮影すると、1件にまとめられます。
+    </div>
+  </section>
+
+  <!-- 設定画面 -->
+  <section id="screen-settings" class="screen">
+    <h2 style="font-size:16px;">設定</h2>
+    <div class="settings-form">
+
+      <div class="field-row">
+        <label>Google OAuth クライアントID</label>
+        <input type="text" id="cfg-client-id" placeholder="xxxxxxxx.apps.googleusercontent.com" />
+        <small>Google Cloud Consoleで発行した「OAuthクライアントID(ウェブアプリケーション)」を入力してください。セットアップガイド参照。</small>
+      </div>
+
+      <div class="field-row">
+        <label>保存先フォルダID(画像保存場所)</label>
+        <input type="text" id="cfg-folder-id" />
+        <small>Google DriveフォルダのURL末尾の文字列です。デフォルトで、事前に作成済みのフォルダが入力されています。</small>
+      </div>
+
+      <div class="field-row">
+        <label>追記先スプレッドシートID(スマホから入力)</label>
+        <input type="text" id="cfg-sheet-id" />
+        <small>Google SheetsのURL中の /d/ と /edit の間の文字列です。</small>
+      </div>
+
+      <button class="btn btn-primary btn-block" id="btn-save-settings">設定を保存</button>
+
+      <hr style="margin:20px 0;border:none;border-top:1px solid #e5e0d2;" />
+
+      <div class="field-row">
+        <label>Googleアカウント連携</label>
+        <div id="settings-signin-status" style="margin-bottom:8px;font-size:13px;color:var(--muted);">未サインイン</div>
+        <button class="btn btn-secondary btn-block" id="btn-signin">Googleでサインイン</button>
+        <button class="btn btn-danger btn-block" id="btn-signout" style="display:none;">サインアウト</button>
+      </div>
+
+      <button class="btn btn-secondary btn-block" id="btn-back-home">ホームに戻る</button>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
